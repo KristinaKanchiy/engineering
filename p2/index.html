@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Моделювання руху тіла</title>
+    <style>
+        body { font-family: Arial; background: #f9e6ee; padding: 40px; }
+        .container { max-width: 900px; margin: auto; background: #fff0f6; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        h1 { text-align: center; color: #c94f7c; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        label { font-weight: bold; color: #8a3a5e; }
+        input { padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #e4a6c2; }
+        button { grid-column: 1/3; padding: 12px; font-size: 16px; cursor: pointer; border: none; border-radius: 8px; background: #e89ab5; color: white; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #d46a94; }
+        .results { margin-top: 20px; font-size: 18px; color: #7a2e50; }
+        canvas { margin-top: 25px; border: 2px solid #d98aa8; background: white; border-radius: 10px; display: block; margin-left: auto; margin-right: auto; }
+    </style>
+</head>
+
+<div class="container">
+    <h1>Моделювання руху тіла</h1>
+    <div class="controls">
+        <label>Початкова швидкість v₀ (м/с)</label>
+        <input id="v0" type="number" value="20">
+        <label>Кут кидання α (градуси)</label>
+        <input id="angle" type="number" value="45">
+        <label>g (м/с²)</label>
+        <input id="g" type="number" value="9.81">
+        <button onclick="startSimulation()">Запустити моделювання</button>
+    </div>
+    <div class="results">
+        <p id="time">Час польоту: -</p>
+        <p id="height">Максимальна висота: -</p>
+        <p id="range">Дальність польоту: -</p>
+    </div>
+    <canvas id="canvas" width="800" height="450"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let animationId = null;
+
+function startSimulation() {
+    if (animationId) cancelAnimationFrame(animationId);
+
+    let v0 = parseFloat(document.getElementById("v0").value);
+    let angleDeg = parseFloat(document.getElementById("angle").value);
+    let angleRad = angleDeg * Math.PI / 180;
+    let g = parseFloat(document.getElementById("g").value);
+
+    if (v0 <= 0 || angleDeg <= 0 || angleDeg >= 90 || g <= 0) {
+        alert("Кут має бути від 1 до 89 градусів.");
+        return;
+    }
+
+    let T = (2 * v0 * Math.sin(angleRad)) / g;
+    let H = (v0 * v0 * Math.pow(Math.sin(angleRad), 2)) / (2 * g);
+    let L = (v0 * v0 * Math.sin(2 * angleRad)) / g;
+
+    document.getElementById("time").innerText = "Час польоту: " + T.toFixed(2) + " с";
+    document.getElementById("height").innerText = "Максимальна висота: " + H.toFixed(2) + " м";
+    document.getElementById("range").innerText = "Дальність польоту: " + L.toFixed(2) + " м";
+
+    drawTrajectory(v0, angleRad, g, T, L, H);
+}
+
+function drawAxes(scale, L, H) {
+    const originX = 50;
+    const originY = canvas.height - 50;
+    
+    ctx.setLineDash([]); 
+    ctx.strokeStyle = "black";
+    ctx.lineWidth = 2;
+    ctx.fillStyle = "black";
+    ctx.font = "12px Arial";
+
+    ctx.beginPath();
+    ctx.moveTo(originX, 10);
+    ctx.lineTo(originX, originY);
+
+    ctx.lineTo(canvas.width - 10, originY);
+    ctx.stroke();
+
+    let step = L > 50 ? 20 : 5; 
+
+    for (let x = 0; x <= L; x += step) {
+        let canvasX = originX + x * scale;
+        ctx.moveTo(canvasX, originY);
+        ctx.lineTo(canvasX, originY + 5);
+        ctx.stroke();
+        ctx.fillText(x, canvasX - 5, originY + 20);
+    }
+
+    for (let y = 0; y <= H * 1.2; y += step) {
+        let canvasY = originY - y * scale;
+        ctx.moveTo(originX - 5, canvasY);
+        ctx.lineTo(originX, canvasY);
+        ctx.stroke();
+        ctx.fillText(y, originX - 30, canvasY + 5);
+    }
+
+    ctx.font = "bold 14px Arial";
+    ctx.fillText("Y (м)", originX - 40, 20);
+    ctx.fillText("X (м)", canvas.width - 40, originY + 35);
+}
+
+function drawTrajectory(v0, angle, g, T, L, H) {
+    let scale = (canvas.width - 100) / L;
+    
+    if (H * scale > canvas.height - 100) {
+        scale = (canvas.height - 100) / (H * 1.1);
+    }
+
+    const originX = 50;
+    const originY = canvas.height - 50;
+    let t = 0;
+    let dt = 0.05;
+    let points = [];
+
+    while (t <= T + dt) {
+        let x = v0 * Math.cos(angle) * t;
+        let y = v0 * Math.sin(angle) * t - (g * t * t) / 2;
+        if (y < 0) y = 0; 
+        points.push({ x: x, y: y });
+        t += dt;
+    }
+
+    animate(points, scale, originX, originY, L, H);
+}
+
+function animate(points, scale, originX, originY, L, H) {
+    let i = 0;
+
+    function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawAxes(scale, L, H);
+
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]); 
+        ctx.strokeStyle = "#d46a94";
+        ctx.lineWidth = 2;
+
+        for (let j = 0; j <= i; j++) {
+            let x = originX + points[j].x * scale;
+            let y = originY - points[j].y * scale;
+            if (j === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.setLineDash([]); 
+        let p = points[i];
+        let x = originX + p.x * scale;
+        let y = originY - p.y * scale;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "#c94f7c";
+        ctx.fill();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        i++;
+        if (i < points.length) {
+            animationId = requestAnimationFrame(frame);
+        }
+    }
+    frame();
+}
+</script>
+
+</body>
+</html>

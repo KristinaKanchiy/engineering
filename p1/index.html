@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Моделювання прямолінійного руху</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f2f3ff;
+padding:40px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+color:#5c6bc0;
+}
+
+.inputs{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+margin-top:20px;
+}
+
+input{
+width:100%;
+padding:8px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+margin-top:20px;
+width:100%;
+padding:12px;
+border:none;
+background:#cfd6ff;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#b8c3ff;
+}
+
+.results{
+margin-top:20px;
+background:#f5f6ff;
+padding:15px;
+border-radius:10px;
+}
+
+canvas{
+margin-top:30px;
+background:#fafaff;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Моделювання кінематики прямолінійного руху</h1>
+
+<div class="inputs">
+
+<div>
+<label>x₀ (м)</label>
+<input type="number" id="x0" value="0">
+</div>
+
+<div>
+<label>v₀ (м/с)</label>
+<input type="number" id="v0" value="10">
+</div>
+
+<div>
+<label>a (м/с²)</label>
+<input type="number" id="a" value="-1">
+</div>
+
+<div>
+<label>t (с)</label>
+<input type="number" id="t" value="10">
+</div>
+
+</div>
+
+<button onclick="start()">Запустити моделювання</button>
+
+<div class="results">
+
+<p>Координата: <span id="coord">-</span></p>
+<p>Швидкість: <span id="speed">-</span></p>
+<p>Переміщення: <span id="move">-</span></p>
+
+</div>
+
+<canvas id="canvas" width="800" height="400"></canvas>
+
+</div>
+
+<script>
+
+let animation;
+
+function start(){
+
+cancelAnimationFrame(animation);
+
+let x0=+document.getElementById("x0").value;
+let v0=+document.getElementById("v0").value;
+let a=+document.getElementById("a").value;
+let t=+document.getElementById("t").value;
+
+let v=v0+a*t;
+let x=x0+v0*t+(a*t*t)/2;
+let s=v0*t+(a*t*t)/2;
+
+document.getElementById("coord").innerText=x.toFixed(2);
+document.getElementById("speed").innerText=v.toFixed(2);
+document.getElementById("move").innerText=s.toFixed(2);
+
+draw(x0,v0,a,t);
+
+}
+
+function draw(x0,v0,a,t){
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+let margin=60;
+let w=canvas.width-margin*2;
+let h=canvas.height-margin*2;
+
+let points=[];
+
+for(let time=0;time<=t;time+=0.05){
+
+let x=x0+v0*time+(a*time*time)/2;
+
+points.push({t:time,x:x});
+
+}
+
+let min=Math.min(...points.map(p=>p.x));
+let max=Math.max(...points.map(p=>p.x));
+
+let i=0;
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.beginPath();
+ctx.moveTo(margin,canvas.height-margin);
+ctx.lineTo(canvas.width-margin,canvas.height-margin);
+
+ctx.moveTo(margin,canvas.height-margin);
+ctx.lineTo(margin,margin);
+
+ctx.stroke();
+
+ctx.beginPath();
+ctx.setLineDash([6,6]);
+ctx.strokeStyle="#6c7bff";
+
+for(let j=0;j<i;j++){
+
+let px=margin+(points[j].t/t)*w;
+let py=canvas.height-margin-((points[j].x-min)/(max-min))*h;
+
+if(j==0) ctx.moveTo(px,py);
+else ctx.lineTo(px,py);
+
+}
+
+ctx.stroke();
+
+let p=points[i];
+
+let px=margin+(p.t/t)*w;
+let py=canvas.height-margin-((p.x-min)/(max-min))*h;
+
+ctx.beginPath();
+ctx.arc(px,py,6,0,Math.PI*2);
+ctx.fillStyle="#5c6bc0";
+ctx.fill();
+
+i++;
+
+if(i<points.length){
+animation=requestAnimationFrame(animate);
+}
+
+}
+
+animate();
+
+}
+
+</script>
+
+</body>
+</html>

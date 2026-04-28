@@ -1,0 +1,80 @@
+:root {
+    --bg: #FAF9F9;
+    --panel: #D8E2DC;
+    --tab-bg: #FFE5D9;
+    --accent: #B5838D;
+    --text: #6D6875;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 20px;
+}
+
+.app-container {
+    max-width: 900px;
+    margin: auto;
+    background: #FFF;
+    border-radius: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    padding: 35px;
+}
+
+header h1 { font-weight: 300; text-align: center; color: var(--accent); }
+
+.input-panel {
+    background: var(--panel);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.input-group { display: flex; gap: 15px; justify-content: center; }
+.field label { display: block; font-size: 12px; margin-bottom: 5px; font-weight: 600; }
+input { border: none; padding: 10px; border-radius: 8px; width: 130px; outline: none; }
+
+.tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 25px; }
+.tab-link {
+    border: none;
+    background: var(--tab-bg);
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.3s;
+}
+.tab-link.active { background: var(--accent); color: white; }
+
+.description { font-size: 14px; margin-bottom: 15px; padding: 10px; background: #FFF5F5; border-radius: 10px; border-left: 4px solid var(--accent); }
+
+.btn-run {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: block;
+    margin: 0 auto 20px;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.log-window {
+    background: #F9F9F9;
+    border: 1px solid #EEE;
+    padding: 15px;
+    border-radius: 12px;
+    height: 280px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.matrix-container table { width: 100%; border-collapse: collapse; }
+.matrix-container td, th { border: 1px solid #EEE; padding: 10px; text-align: center; }
+th { background: var(--panel); }
+.res-final { text-align: center; font-weight: 600; color: #4CAF50; margin-top: 15px; }

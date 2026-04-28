@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Задача Рюкзак </title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Моделювання задачі «Рюкзак»</h1>
+        </header>
+
+        <section class="input-panel">
+            <div class="input-group">
+                <div class="field">
+                    <label>Місткість (W):</label>
+                    <input type="number" id="capacity" value="10">
+                </div>
+                <div class="field">
+                    <label>Ваги (w):</label>
+                    <input type="text" id="weights" value="2, 3, 4, 5">
+                </div>
+                <div class="field">
+                    <label>Цінності (v):</label>
+                    <input type="text" id="values" value="3, 4, 5, 8">
+                </div>
+            </div>
+        </section>
+
+        <nav class="tabs">
+            <button class="tab-link" onclick="openTab(event, 'brute')">Метод 1</button>
+            <button class="tab-link active" onclick="openTab(event, 'recursive')">Метод 2 (Рекурсія)</button>
+            <button class="tab-link" onclick="openTab(event, 'greedy')">Метод 3</button>
+            <button class="tab-link" onclick="openTab(event, 'dp')">Метод 4 (ДП)</button>
+            <button class="tab-link" onclick="openTab(event, 'bb')">Метод 5</button>
+        </nav>
+
+        <main class="display-area">
+            <div id="brute" class="tab-content">
+                <button class="btn-run" onclick="solveBruteForce()">Запустити перебір</button>
+                <div id="brute-output" class="log-window"></div>
+            </div>
+
+            <div id="recursive" class="tab-content active">
+                <button class="btn-run" onclick="solveRecursive()">Побудувати дерево рішень</button>
+                <div id="recursive-output" class="log-window"></div>
+            </div>
+
+            <div id="greedy" class="tab-content">
+                <button class="btn-run" onclick="solveGreedy()">Порахувати швидко</button>
+                <div id="greedy-output" class="log-window"></div>
+            </div>
+
+            <div id="dp" class="tab-content">
+                <button class="btn-run" onclick="solveDP()">Побудувати таблицю</button>
+                <div id="dp-matrix" class="matrix-container"></div>
+            </div>
+
+            <div id="bb" class="tab-content">
+                <button class="btn-run" onclick="solveBranchBound()">Розрахувати межі</button>
+                <div id="bb-output" class="log-window"></div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
