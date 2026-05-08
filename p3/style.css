@@ -78,3 +78,37 @@ input { border: none; padding: 10px; border-radius: 8px; width: 130px; outline: 
 .matrix-container td, th { border: 1px solid #EEE; padding: 10px; text-align: center; }
 th { background: var(--panel); }
 .res-final { text-align: center; font-weight: 600; color: #4CAF50; margin-top: 15px; }
+
+.cell-active {
+    background-color: #B5838D !important;
+    color: white;
+    transition: background-color 0.2s;
+}
+
+.cell-filled {
+    background-color: #FFE5D9;
+    transition: background-color 0.5s;
+}
+
+.matrix-container td {
+    transition: all 0.3s ease;
+}
+
+.cell-thinking {
+    background-color: #FDFFB6 !important;
+    transition: background-color 0.2s ease;
+}
+
+.cell-recorded {
+    background-color: #FFD6A5 !important;
+    transition: background-color 0.4s ease;
+}
+
+.cell-final-answer {
+    background-color: #FFADAD !important;
+    color: #4a0000 !important;
+    font-weight: bold !important;
+    border: 2px solid #B5838D !important;
+    transform: scale(1.05);
+    z-index: 10;
+}

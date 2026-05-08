@@ -101,28 +101,59 @@ function solveGreedy() {
     output.innerHTML = log + `<br><span class="winner">Результат: ${curV}</span>`;
 }
 
-function solveDP() {
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+async function solveDP() {
     const data = getInputs();
     if (!data) return;
     const { W, weights, values, n } = data;
 
+    let container = document.getElementById('dp-matrix');
+    container.innerHTML = "<b>Анімація заповнення...</b><br>";
+
     let dp = Array.from({ length: n + 1 }, () => Array(W + 1).fill(0));
-    for (let i = 1; i <= n; i++) {
+    
+    let html = "<table id='dynamic-table'><tr><th>i\\w</th>";
+    for(let w=0; w<=W; w++) html += `<th>${w}</th>`;
+    html += "</tr>";
+    
+    for(let i=0; i<=n; i++) {
+        html += `<tr><td><b>${i}</b></td>`;
+        for(let w=0; w<=W; w++) {
+            html += `<td id="cell-${i}-${w}">-</td>`;
+        }
+        html += "</tr>";
+    }
+    container.innerHTML = html + "</table><p id='dp-res' class='winner'></p>";
+    for (let i = 0; i <= n; i++) {
         for (let w = 0; w <= W; w++) {
-            if (weights[i-1] <= w) dp[i][w] = Math.max(dp[i-1][w], values[i-1] + dp[i-1][w-weights[i-1]]);
-            else dp[i][w] = dp[i-1][w];
+            let currentCell = document.getElementById(`cell-${i}-${w}`);
+
+            currentCell.classList.add('cell-thinking');
+            await sleep(250); 
+
+            if (i === 0 || w === 0) {
+                dp[i][w] = 0;
+            } else if (weights[i-1] <= w) {
+                dp[i][w] = Math.max(dp[i-1][w], values[i-1] + dp[i-1][w-weights[i-1]]);
+            } else {
+                dp[i][w] = dp[i-1][w];
+            }
+ʼ
+            currentCell.innerText = dp[i][w];
+
+            currentCell.classList.remove('cell-thinking');
+            currentCell.classList.add('cell-recorded');
+
+            if (i === n && w === W) {
+                await sleep(300); 
+                currentCell.classList.remove('cell-recorded');
+                currentCell.classList.add('cell-final-answer');
+            }
         }
     }
 
-    let html = "<table><tr><th>i\\w</th>";
-    for(let w=0; w<=W; w++) html += `<th>${w}</th>`;
-    html += "</tr>";
-    dp.forEach((row, i) => {
-        html += `<tr><td><b>${i}</b></td>`;
-        row.forEach(cell => html += `<td>${cell}</td>`);
-        html += "</tr>";
-    });
-    document.getElementById('dp-matrix').innerHTML = html + "</table><p class='winner'>Результат: " + dp[n][W] + "</p>";
+    document.getElementById('dp-res').innerHTML = `Фінальна відповідь: ${dp[n][W]}`;
 }
 
 function solveBranchBound() {
