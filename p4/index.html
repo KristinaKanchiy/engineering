@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Комплекс точкової апроксимації даних</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div class="dashboard">
+        <div class="sidebar">
+            <h2>Керування</h2>
+
+            <div class="control-group">
+                <label for="points-count">Вибірка даних</label>
+                <select id="points-count">
+                    <option value="5">5 точок (Варіант 1)</option>
+                    <option value="10">10 точок</option>
+                    <option value="20">20 точок</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="lsm-degree">Ступінь МНК (m)</label>
+                <select id="lsm-degree">
+                    <option value="2">2 (Парабола)</option>
+                    <option value="3">3 (Кубічний)</option>
+                    <option value="4" selected>4 (Четвертий)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="render-mode">Режим рендерингу</label>
+                <select id="render-mode">
+                    <option value="Lagrange">Інтерполяція Лагранжа</option>
+                    <option value="MND">Апроксимація МНК</option>
+                    <option value="All" selected>Відобразити Усе</option>
+                </select>
+            </div>
+
+            <button id="btn-animate">Запустити анімацію</button>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h3><span>📈</span> Основне полотно апроксимації</h3>
+                <canvas id="mainCanvas" width="750" height="400"></canvas>
+            </div>
+
+            <div class="card">
+                <h3><span>📊</span> Діаграма залишків (Похибки МНК)</h3>
+                <canvas id="residualsCanvas" width="750" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

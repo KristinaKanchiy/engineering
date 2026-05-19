@@ -112,26 +112,26 @@ async function solveDP() {
     container.innerHTML = "<b>Анімація заповнення...</b><br>";
 
     let dp = Array.from({ length: n + 1 }, () => Array(W + 1).fill(0));
-    
-    let html = "<table id='dynamic-table'><tr><th>i\\w</th>";
+  
+    let html = "<table><tr><th>i\\w</th>";
     for(let w=0; w<=W; w++) html += `<th>${w}</th>`;
     html += "</tr>";
     
     for(let i=0; i<=n; i++) {
-        html += `<tr><td><b>${i}</b></td>`;
+        html += `<tr id="row-${i}"><td><b>${i}</b></td>`;
         for(let w=0; w<=W; w++) {
             html += `<td id="cell-${i}-${w}">-</td>`;
         }
         html += "</tr>";
     }
     container.innerHTML = html + "</table><p id='dp-res' class='winner'></p>";
+
     for (let i = 0; i <= n; i++) {
         for (let w = 0; w <= W; w++) {
             let currentCell = document.getElementById(`cell-${i}-${w}`);
-
+            
             currentCell.classList.add('cell-thinking');
-            await sleep(250); 
-
+            await sleep(20); 
             if (i === 0 || w === 0) {
                 dp[i][w] = 0;
             } else if (weights[i-1] <= w) {
@@ -139,23 +139,22 @@ async function solveDP() {
             } else {
                 dp[i][w] = dp[i-1][w];
             }
-ʼ
-            currentCell.innerText = dp[i][w];
 
+            currentCell.innerText = dp[i][w];
             currentCell.classList.remove('cell-thinking');
             currentCell.classList.add('cell-recorded');
-
+            
             if (i === n && w === W) {
-                await sleep(300); 
+                await sleep(100); 
                 currentCell.classList.remove('cell-recorded');
                 currentCell.classList.add('cell-final-answer');
             }
         }
     }
 
-    document.getElementById('dp-res').innerHTML = `Фінальна відповідь: ${dp[n][W]}`;
+    document.getElementById('dp-res').innerHTML = `Фінальний результат знайдено: ${dp[n][W]}`;
 }
-
+   
 function solveBranchBound() {
     const data = getInputs();
     if (!data) return;
